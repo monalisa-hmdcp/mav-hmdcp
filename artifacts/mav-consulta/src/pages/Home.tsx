@@ -1,158 +1,201 @@
-import { useState, useMemo } from "react";
-import { Moon, Sun, ShieldAlert, AlertTriangle, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState, useMemo, useRef, useEffect } from "react";
+import { Moon, Sun, Search, X } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
-import { mavData, Medication } from "@/data/mavs";
-import { MedicationCard } from "@/components/MedicationCard";
-import { MedicationModal } from "@/components/MedicationModal";
-import { SearchFilter } from "@/components/SearchFilter";
-import { Badge } from "@/components/ui/badge";
+import { mavData, MavItem, getGroupedData } from "@/data/mavs";
+import { DrugListItem } from "@/components/DrugListItem";
+import { DrugDetail } from "@/components/DrugDetail";
+
+const HOSPITAL_LOGO = "data:image/png;base64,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";
 
 export default function Home() {
   const { theme, setTheme } = useTheme();
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("Todos");
-  const [selectedMedication, setSelectedMedication] = useState<Medication | null>(null);
+  const [selectedItem, setSelectedItem] = useState<MavItem | null>(null);
+  const [mobileView, setMobileView] = useState<"list" | "detail">("list");
+  const searchRef = useRef<HTMLInputElement>(null);
 
-  const categories = useMemo(() => {
-    const cats = new Set(mavData.map((m) => m.categoria));
-    return ["Todos", ...Array.from(cats).sort()];
-  }, []);
+  const filtered = useMemo(() => {
+    if (!searchTerm.trim()) return mavData;
+    const q = searchTerm.toLowerCase();
+    return mavData.filter(
+      (m) =>
+        m.nomeExibicao.toLowerCase().includes(q) ||
+        m.nomeISMP.toLowerCase().includes(q) ||
+        m.classeNome.toLowerCase().includes(q) ||
+        (m.apresentacao && m.apresentacao.toLowerCase().includes(q))
+    );
+  }, [searchTerm]);
 
-  const filteredMavs = useMemo(() => {
-    return mavData.filter((med) => {
-      const matchesCategory =
-        selectedCategory === "Todos" || med.categoria === selectedCategory;
-      
-      const searchLower = searchTerm.toLowerCase();
-      const matchesSearch =
-        searchTerm === "" ||
-        med.nome.toLowerCase().includes(searchLower) ||
-        med.nomeGenerico.toLowerCase().includes(searchLower) ||
-        med.categoria.toLowerCase().includes(searchLower) ||
-        med.riscos.toLowerCase().includes(searchLower);
+  const grouped = useMemo(() => getGroupedData(filtered), [filtered]);
 
-      return matchesCategory && matchesSearch;
-    });
-  }, [searchTerm, selectedCategory]);
+  function handleSelect(item: MavItem) {
+    setSelectedItem(item);
+    setMobileView("detail");
+  }
 
-  const hasMuitoAltoRisk = filteredMavs.some(m => m.nivelRisco === "Muito Alto");
+  function handleBack() {
+    setMobileView("list");
+  }
+
+  // Auto-select first item on desktop when search changes
+  useEffect(() => {
+    if (filtered.length > 0 && !filtered.find((m) => m.id === selectedItem?.id)) {
+      setSelectedItem(filtered[0]);
+    }
+  }, [filtered]);
+
+  const totalCount = filtered.length;
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-background selection:bg-primary/20">
-      {/* Warning Banner */}
-      {hasMuitoAltoRisk && (
-        <div className="bg-destructive text-destructive-foreground px-4 py-2 text-center text-sm font-semibold flex items-center justify-center gap-2">
-          <AlertTriangle className="w-4 h-4" />
-          <span>DUPLA CHECAGEM OBRIGATÓRIA</span>
-          <span className="hidden sm:inline font-normal opacity-90">— Medicamentos de risco muito alto em exibição.</span>
-        </div>
-      )}
+    <div className="flex flex-col h-screen bg-background overflow-hidden">
 
-      {/* Header */}
-      <header className="border-b border-border/40 bg-card/50 backdrop-blur-sm sticky top-0 z-10">
-        <div className="container mx-auto px-4 py-4 sm:py-6 max-w-7xl">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div className="flex items-center gap-3">
-              <div className="bg-primary/10 p-2 rounded-lg text-primary">
-                <ShieldAlert className="w-8 h-8" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                  MAVs
-                </h1>
-                <p className="text-sm font-medium text-muted-foreground">
-                  Medicamentos de Alta Vigilância
-                </p>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
-              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground bg-muted/50 p-2 rounded-lg">
-                <Badge variant="destructive" className="h-4 px-1.5 text-[10px]">Muito Alto</Badge>
-                <Badge variant="default" className="h-4 px-1.5 text-[10px] bg-amber-500 hover:bg-amber-500 text-amber-950">Alto</Badge>
-                <span className="hidden md:inline ml-1">Níveis de Risco</span>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-                className="rounded-full"
-              >
-                <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-                <span className="sr-only">Toggle theme</span>
-              </Button>
-            </div>
+      {/* ── HEADER ─────────────────────────────────────────────────── */}
+      <header className="flex-shrink-0 bg-primary text-primary-foreground shadow-md z-20">
+        <div className="flex items-center gap-3 px-4 h-14 sm:h-16">
+          {/* Logo */}
+          <img
+            src={HOSPITAL_LOGO}
+            alt="Hospital da Mulher D. Creuza Pires"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded object-cover flex-shrink-0"
+          />
+
+          {/* Title */}
+          <div className="flex-1 min-w-0">
+            <h1 className="text-sm sm:text-base font-bold leading-tight truncate">
+              MAVs — Medicamentos de Alta Vigilância
+            </h1>
+            <p className="text-xs opacity-80 hidden sm:block truncate">
+              Hospital da Mulher Dona Creuza Pires — HMDCP
+            </p>
           </div>
+
+          {/* Search */}
+          <div className="relative w-36 sm:w-56 md:w-72 flex-shrink-0">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 opacity-60" />
+            <input
+              ref={searchRef}
+              data-testid="input-search"
+              type="search"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Buscar medicamento..."
+              className="w-full pl-8 pr-7 py-1.5 text-sm rounded bg-primary-foreground/15 border border-primary-foreground/25 text-primary-foreground placeholder:text-primary-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary-foreground/40"
+            />
+            {searchTerm && (
+              <button
+                onClick={() => setSearchTerm("")}
+                className="absolute right-2 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {/* Theme toggle */}
+          <button
+            data-testid="button-theme-toggle"
+            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+            className="flex-shrink-0 p-1.5 rounded hover:bg-primary-foreground/15 transition-colors"
+            aria-label="Alternar tema"
+          >
+            {theme === "light" ? (
+              <Moon className="w-4 h-4" />
+            ) : (
+              <Sun className="w-4 h-4" />
+            )}
+          </button>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-grow container mx-auto px-4 py-8 max-w-7xl">
-        <SearchFilter
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          selectedCategory={selectedCategory}
-          setSelectedCategory={setSelectedCategory}
-          categories={categories}
-        />
+      {/* ── BODY ─────────────────────────────────────────────────── */}
+      <div className="flex flex-1 overflow-hidden">
 
-        {filteredMavs.length === 0 ? (
-          <div className="text-center py-20 px-4">
-            <div className="bg-muted w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Search className="w-8 h-8 text-muted-foreground" />
-            </div>
-            <h3 className="text-lg font-semibold text-foreground">Nenhum medicamento encontrado</h3>
-            <p className="text-muted-foreground mt-2 max-w-md mx-auto">
-              Não encontramos resultados para "{searchTerm}" na categoria "{selectedCategory}". 
-              Tente buscar pelo princípio ativo ou altere os filtros.
+        {/* ── SIDEBAR ────────────────────────────────────────────── */}
+        <aside
+          className={`
+            w-full md:w-72 lg:w-80 flex-shrink-0 border-r border-border
+            bg-card flex flex-col overflow-hidden
+            ${mobileView === "detail" ? "hidden md:flex" : "flex"}
+          `}
+        >
+          {/* Count */}
+          <div className="px-3 py-2 border-b border-border bg-muted/30 flex-shrink-0">
+            <p className="text-xs text-muted-foreground font-medium">
+              {totalCount === mavData.length
+                ? `${totalCount} medicamentos`
+                : `${totalCount} de ${mavData.length} encontrados`}
             </p>
-            <Button 
-              variant="link" 
-              onClick={() => {
-                setSearchTerm("");
-                setSelectedCategory("Todos");
-              }}
-              className="mt-4"
-            >
-              Limpar filtros
-            </Button>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredMavs.map((medication) => (
-              <MedicationCard
-                key={medication.id}
-                medication={medication}
-                onViewDetails={setSelectedMedication}
-              />
-            ))}
-          </div>
-        )}
-      </main>
 
-      {/* Footer */}
-      <footer className="border-t border-border/40 bg-card py-8 mt-auto">
-        <div className="container mx-auto px-4 max-w-7xl text-center">
-          <p className="text-sm font-medium text-muted-foreground mb-2">
-            Este site é uma ferramenta de referência rápida de caráter educacional.
-          </p>
-          <p className="text-sm font-bold text-foreground">
-            CONSULTE SEMPRE OS PROTOCOLOS INSTITUCIONAIS ANTES DE QUALQUER CONDUTA.
-          </p>
-          <p className="text-xs text-muted-foreground/70 mt-6">
-            Última atualização: {new Date().toLocaleDateString('pt-BR')}
-          </p>
-        </div>
+          {/* Drug list */}
+          <div className="flex-1 overflow-y-auto py-2 px-2 space-y-4">
+            {totalCount === 0 ? (
+              <div className="py-10 text-center text-muted-foreground text-sm px-4">
+                Nenhum medicamento encontrado para "{searchTerm}"
+              </div>
+            ) : (
+              grouped.map((sublistaGroup) => (
+                <div key={sublistaGroup.sublista}>
+                  {/* Sublista header */}
+                  <div className="px-2 py-1.5 mb-1">
+                    <span className="text-xs font-bold uppercase tracking-widest text-primary">
+                      Sublista {sublistaGroup.sublista}
+                      {sublistaGroup.sublista === "A"
+                        ? " — Classes Terapêuticas"
+                        : " — Medicamentos Específicos"}
+                    </span>
+                  </div>
+
+                  {/* Classes */}
+                  {sublistaGroup.classes.map((classGroup) => (
+                    <div key={classGroup.classeNome} className="mb-3">
+                      {/* Class name */}
+                      <div className="px-2 py-1 mb-0.5">
+                        <p className="text-[11px] font-semibold text-muted-foreground leading-tight">
+                          {classGroup.classeNumero
+                            ? `${classGroup.classeNumero}. ${classGroup.classeNome}`
+                            : classGroup.classeNome}
+                        </p>
+                      </div>
+
+                      {/* Items */}
+                      <div className="space-y-0.5">
+                        {classGroup.items.map((item) => (
+                          <DrugListItem
+                            key={item.id}
+                            item={item}
+                            isSelected={selectedItem?.id === item.id}
+                            onClick={handleSelect}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ))
+            )}
+          </div>
+        </aside>
+
+        {/* ── DETAIL PANEL ─────────────────────────────────────── */}
+        <main
+          className={`
+            flex-1 overflow-hidden bg-background
+            ${mobileView === "list" ? "hidden md:block" : "block"}
+          `}
+        >
+          <DrugDetail item={selectedItem} onBack={handleBack} />
+        </main>
+      </div>
+
+      {/* ── FOOTER ────────────────────────────────────────────────── */}
+      <footer className="flex-shrink-0 border-t border-border bg-card px-4 py-2">
+        <p className="text-xs text-muted-foreground text-center">
+          <strong>Uso exclusivamente educacional e institucional.</strong>{" "}
+          Consulte sempre os protocolos do HMDCP antes de qualquer conduta.
+          Classificação: ISMP Brasil 2019 + acréscimos institucionais.
+        </p>
       </footer>
-
-      {/* Modal */}
-      <MedicationModal
-        medication={selectedMedication}
-        isOpen={!!selectedMedication}
-        onClose={() => setSelectedMedication(null)}
-      />
     </div>
   );
 }
