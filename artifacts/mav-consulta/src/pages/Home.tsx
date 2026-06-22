@@ -5,7 +5,6 @@ import { mavData, MavItem, getGroupedData } from "@/data/mavs";
 import { DrugListItem } from "@/components/DrugListItem";
 import { DrugDetail } from "@/components/DrugDetail";
 
-const HOSPITAL_LOGO = "data:image/png;base64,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";
 
 export default function Home() {
   const { theme, setTheme } = useTheme();
@@ -55,15 +54,16 @@ export default function Home() {
         <div className="flex items-center gap-3 px-4 h-14 sm:h-16">
           {/* Logo */}
           <img
-            src={HOSPITAL_LOGO}
+            src="/logo-hospital-nobg.png"
             alt="Hospital da Mulher D. Creuza Pires"
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded object-cover flex-shrink-0"
+            className="h-9 sm:h-11 w-auto object-contain flex-shrink-0"
+            style={{ filter: "brightness(0) invert(1)" }}
           />
 
           {/* Title */}
           <div className="flex-1 min-w-0">
             <h1 className="text-sm sm:text-base font-bold leading-tight truncate">
-              Medicamentos de Alta Vigilância
+              Medicamentos de Alta Vigilância <span className="opacity-80">(MAV)</span>
             </h1>
             <p className="text-xs opacity-80 hidden sm:block truncate">
               Hospital da Mulher D. Creuza Pires
