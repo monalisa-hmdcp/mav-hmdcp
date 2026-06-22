@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Consulta de MAVs"
+version = "1.0.0"
+id = "artifacts/mav-consulta"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21812
+
+[services.development]
+run = "pnpm --filter @workspace/mav-consulta run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/mav-consulta", "run", "build" ]
+publicDir = "artifacts/mav-consulta/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21812"
+BASE_PATH = "/"
