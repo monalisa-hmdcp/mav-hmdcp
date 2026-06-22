@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { Moon, Sun, Search, X } from "lucide-react";
+import { Moon, Sun, Search, X, ChevronDown, ChevronUp, ShieldAlert } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import { mavData, MavItem, getGroupedData } from "@/data/mavs";
 import { DrugListItem } from "@/components/DrugListItem";
@@ -12,6 +12,7 @@ export default function Home() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedItem, setSelectedItem] = useState<MavItem | null>(null);
   const [mobileView, setMobileView] = useState<"list" | "detail">("list");
+  const [bannerOpen, setBannerOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
   const filtered = useMemo(() => {
@@ -106,6 +107,41 @@ export default function Home() {
           </button>
         </div>
       </header>
+
+      {/* ── BANNER INSTITUCIONAL ─────────────────────────────────── */}
+      <div className="flex-shrink-0 border-b border-border bg-red-50 dark:bg-red-950/20">
+        <button
+          onClick={() => setBannerOpen((v) => !v)}
+          className="w-full flex items-center gap-2 px-4 py-2 text-left hover:bg-red-100/60 dark:hover:bg-red-900/20 transition-colors"
+          aria-expanded={bannerOpen}
+        >
+          <ShieldAlert className="w-4 h-4 text-red-600 dark:text-red-400 flex-shrink-0" />
+          <span className="flex-1 text-xs font-semibold text-red-700 dark:text-red-400 uppercase tracking-wide">
+            HOSPITAL DA MULHER D. CREUZA PIRES — MEDICAMENTOS DE ALTA VIGILÂNCIA (D.C.F.A 416) — GOVERNO DA PARAÍBA
+          </span>
+          {bannerOpen
+            ? <ChevronUp className="w-4 h-4 text-red-500 flex-shrink-0" />
+            : <ChevronDown className="w-4 h-4 text-red-500 flex-shrink-0" />}
+        </button>
+
+        {bannerOpen && (
+          <div className="px-4 pb-4 pt-1 space-y-3 max-w-4xl">
+            <p className="text-sm text-red-900 dark:text-red-200 leading-relaxed">
+              <strong>Medicamentos de Alta Vigilância (MAV)</strong>, ou medicamentos potencialmente perigosos,
+              são aqueles que apresentam risco aumentado de provocar danos significativos aos pacientes em
+              decorrência de falha no processo de utilização. Os erros que ocorrem com esses medicamentos não
+              são os mais frequentes, porém suas consequências tendem a ser mais graves, podendo ocasionar
+              lesões permanentes ou a morte.
+            </p>
+            <p className="text-sm text-red-900 dark:text-red-200 leading-relaxed">
+              Para minimizar os riscos envolvendo o uso destes medicamentos foi instituído no HMDCP barreiras
+              de segurança como:{" "}
+              <strong>etiquetas de identificação na cor VERMELHA</strong> e{" "}
+              <strong>dupla checagem no preparo e na administração</strong>.
+            </p>
+          </div>
+        )}
+      </div>
 
       {/* ── BODY ─────────────────────────────────────────────────── */}
       <div className="flex flex-1 overflow-hidden">

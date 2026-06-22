@@ -50,11 +50,10 @@ export function DrugDetail({ item, onBack }: DrugDetailProps) {
             </span>
           </div>
 
-          {/* ISMP name — the typography that matters */}
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground mt-3 leading-tight break-words">
             <ISMPName name={item.nomeISMP} />
           </h1>
-          <p className="text-sm text-muted-foreground mt-1 italic">
+          <p className="text-xs text-muted-foreground mt-1 italic">
             (formatação ISMP: letras maiúsculas destacam parte do nome para diferenciação)
           </p>
         </div>
@@ -62,10 +61,7 @@ export function DrugDetail({ item, onBack }: DrugDetailProps) {
         {/* Info cards */}
         <div className="space-y-4">
           {/* Apresentação */}
-          <InfoCard
-            label="Apresentação farmacêutica"
-            color="blue"
-          >
+          <InfoCard label="Apresentação farmacêutica" color="blue">
             <p className="text-sm font-medium text-foreground">{item.apresentacao}</p>
           </InfoCard>
 
@@ -80,6 +76,20 @@ export function DrugDetail({ item, onBack }: DrugDetailProps) {
             </div>
           </InfoCard>
 
+          {/* Riscos */}
+          {item.riscos && (
+            <InfoCard label="⚠ Riscos" color="red">
+              <p className="text-sm text-foreground">{item.riscos}</p>
+            </InfoCard>
+          )}
+
+          {/* Monitoramento */}
+          {item.monitoramento && (
+            <InfoCard label="Monitoramento" color="green">
+              <p className="text-sm text-foreground">{item.monitoramento}</p>
+            </InfoCard>
+          )}
+
           {/* Dupla classificação */}
           {item.dualClassificacao && (
             <InfoCard label="Dupla classificação" color="amber">
@@ -89,7 +99,7 @@ export function DrugDetail({ item, onBack }: DrugDetailProps) {
 
           {/* Observação */}
           {item.observacao && (
-            <InfoCard label="Observacao" color="gray">
+            <InfoCard label="Observação" color="gray">
               <p className="text-sm text-foreground">{item.observacao}</p>
             </InfoCard>
           )}
@@ -113,20 +123,24 @@ function InfoCard({
   children,
 }: {
   label: string;
-  color: "blue" | "teal" | "amber" | "gray";
+  color: "blue" | "teal" | "red" | "green" | "amber" | "gray";
   children: React.ReactNode;
 }) {
-  const colors = {
-    blue: "border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20",
-    teal: "border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-900/20",
+  const colors: Record<string, string> = {
+    blue:  "border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20",
+    teal:  "border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-900/20",
+    red:   "border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20",
+    green: "border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20",
     amber: "border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20",
-    gray: "border-border bg-muted/40",
+    gray:  "border-border bg-muted/40",
   };
-  const labelColors = {
-    blue: "text-blue-700 dark:text-blue-400",
-    teal: "text-teal-700 dark:text-teal-400",
+  const labelColors: Record<string, string> = {
+    blue:  "text-blue-700 dark:text-blue-400",
+    teal:  "text-teal-700 dark:text-teal-400",
+    red:   "text-red-700 dark:text-red-400",
+    green: "text-green-700 dark:text-green-500",
     amber: "text-amber-700 dark:text-amber-500",
-    gray: "text-muted-foreground",
+    gray:  "text-muted-foreground",
   };
 
   return (
@@ -138,8 +152,6 @@ function InfoCard({
 }
 
 function ISMPName({ name }: { name: string }) {
-  // Render the ISMP name: uppercase letters in bold/accent, rest normal
-  // We parse the name by detecting sequences of uppercase vs lowercase letters
   const parts: { text: string; isUpper: boolean }[] = [];
   let current = "";
   let inUpper = false;
