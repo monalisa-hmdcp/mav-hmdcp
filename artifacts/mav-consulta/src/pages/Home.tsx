@@ -66,7 +66,7 @@ export default function Home() {
               Medicamentos de Alta Vigilância
             </h1>
             <p className="text-xs opacity-80 hidden sm:block truncate">
-              Hospital da Mulher D. Creuza Pires — HUAC-UFCG/EBSERH
+              Hospital da Mulher D. Creuza Pires
             </p>
           </div>
 
@@ -119,9 +119,12 @@ export default function Home() {
           <span className="flex-1 text-xs font-semibold text-red-700 dark:text-red-400 uppercase tracking-wide">
             HOSPITAL DA MULHER D. CREUZA PIRES — MEDICAMENTOS DE ALTA VIGILÂNCIA (D.C.F.A 416) — GOVERNO DA PARAÍBA
           </span>
+          <span className="flex-shrink-0 text-xs font-bold text-red-600 dark:text-red-400 uppercase tracking-wider whitespace-nowrap ml-2 hidden sm:inline">
+            CLIQUE AQUI PARA MAIS DETALHES
+          </span>
           {bannerOpen
-            ? <ChevronUp className="w-4 h-4 text-red-500 flex-shrink-0" />
-            : <ChevronDown className="w-4 h-4 text-red-500 flex-shrink-0" />}
+            ? <ChevronUp className="w-4 h-4 text-red-500 flex-shrink-0 ml-1" />
+            : <ChevronDown className="w-4 h-4 text-red-500 flex-shrink-0 ml-1" />}
         </button>
 
         {bannerOpen && (
