@@ -97,7 +97,7 @@ export function DrugDetail({ item, onBack }: DrugDetailProps) {
           {/* Source */}
           <div className="border border-border rounded-lg p-4 bg-muted/30 mt-6">
             <p className="text-xs text-muted-foreground leading-relaxed">
-              <strong>Fonte:</strong> Lista MAV Institucional — Hospital da Mulher Dona Creuza Pires (HMDCP).
+              <strong>Fonte:</strong> Lista MAV Institucional — Hospital da Mulher D. Creuza Pires — HUAC-UFCG/EBSERH.
               Classificação conforme <strong>Lista ISMP Brasil 2019</strong> e acréscimos institucionais.
             </p>
           </div>

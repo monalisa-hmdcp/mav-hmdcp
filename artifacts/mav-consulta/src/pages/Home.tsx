@@ -62,10 +62,10 @@ export default function Home() {
           {/* Title */}
           <div className="flex-1 min-w-0">
             <h1 className="text-sm sm:text-base font-bold leading-tight truncate">
-              MAVs — Medicamentos de Alta Vigilância
+              Medicamentos de Alta Vigilância
             </h1>
             <p className="text-xs opacity-80 hidden sm:block truncate">
-              Hospital da Mulher Dona Creuza Pires — HMDCP
+              Hospital da Mulher D. Creuza Pires — HUAC-UFCG/EBSERH
             </p>
           </div>
 
