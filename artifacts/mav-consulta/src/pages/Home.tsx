@@ -1,10 +1,11 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { Moon, Sun, Search, X, ChevronDown, ChevronUp, ShieldAlert } from "lucide-react";
+import { Moon, Sun, Search, X, ChevronDown, ChevronUp, ShieldAlert, List, Layers } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
-import { mavData, MavItem, getGroupedData } from "@/data/mavs";
+import { mavData, MavItem, getGroupedData, getFarmacoGroupedData } from "@/data/mavs";
 import { DrugListItem } from "@/components/DrugListItem";
 import { DrugDetail } from "@/components/DrugDetail";
 
+type SidebarMode = "ismp" | "farmaco";
 
 export default function Home() {
   const { theme, setTheme } = useTheme();
@@ -12,6 +13,7 @@ export default function Home() {
   const [selectedItem, setSelectedItem] = useState<MavItem | null>(null);
   const [mobileView, setMobileView] = useState<"list" | "detail">("list");
   const [bannerOpen, setBannerOpen] = useState(false);
+  const [sidebarMode, setSidebarMode] = useState<SidebarMode>("ismp");
   const searchRef = useRef<HTMLInputElement>(null);
 
   const filtered = useMemo(() => {
@@ -22,11 +24,13 @@ export default function Home() {
         m.nomeExibicao.toLowerCase().includes(q) ||
         m.nomeISMP.toLowerCase().includes(q) ||
         m.classeNome.toLowerCase().includes(q) ||
+        m.grupoFarmacologico.toLowerCase().includes(q) ||
         (m.apresentacao && m.apresentacao.toLowerCase().includes(q))
     );
   }, [searchTerm]);
 
   const grouped = useMemo(() => getGroupedData(filtered), [filtered]);
+  const farmacoGrouped = useMemo(() => getFarmacoGroupedData(filtered), [filtered]);
 
   function handleSelect(item: MavItem) {
     setSelectedItem(item);
@@ -52,13 +56,14 @@ export default function Home() {
       {/* ── HEADER ─────────────────────────────────────────────────── */}
       <header className="flex-shrink-0 bg-primary text-primary-foreground shadow-md z-20">
         <div className="flex items-center gap-3 px-4 h-14 sm:h-16">
-          {/* Logo */}
-          <img
-            src="/logo-hospital-nobg.png"
-            alt="Hospital da Mulher D. Creuza Pires"
-            className="h-9 sm:h-11 w-auto object-contain flex-shrink-0"
-            style={{ filter: "brightness(0) invert(1)" }}
-          />
+          {/* Logo — fundo branco somente na imagem, cores originais preservadas */}
+          <div className="flex-shrink-0 bg-white rounded px-1.5 py-1">
+            <img
+              src="/logo-hospital-nobg.png"
+              alt="Hospital da Mulher D. Creuza Pires"
+              className="h-8 sm:h-10 w-auto object-contain"
+            />
+          </div>
 
           {/* Title */}
           <div className="flex-1 min-w-0">
@@ -157,8 +162,34 @@ export default function Home() {
             ${mobileView === "detail" ? "hidden md:flex" : "flex"}
           `}
         >
-          {/* Count */}
-          <div className="px-3 py-2 border-b border-border bg-muted/30 flex-shrink-0">
+          {/* View mode toggle + count */}
+          <div className="px-3 py-2 border-b border-border bg-muted/30 flex-shrink-0 space-y-2">
+            {/* Toggle */}
+            <div className="flex rounded-md border border-border overflow-hidden text-xs font-semibold">
+              <button
+                onClick={() => setSidebarMode("ismp")}
+                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 transition-colors ${
+                  sidebarMode === "ismp"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-background text-muted-foreground hover:bg-muted"
+                }`}
+              >
+                <List className="w-3 h-3" />
+                Lista ISMP
+              </button>
+              <button
+                onClick={() => setSidebarMode("farmaco")}
+                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 transition-colors border-l border-border ${
+                  sidebarMode === "farmaco"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-background text-muted-foreground hover:bg-muted"
+                }`}
+              >
+                <Layers className="w-3 h-3" />
+                Classes Terap.
+              </button>
+            </div>
+            {/* Count */}
             <p className="text-xs text-muted-foreground font-medium">
               {totalCount === mavData.length
                 ? `${totalCount} medicamentos`
@@ -172,10 +203,10 @@ export default function Home() {
               <div className="py-10 text-center text-muted-foreground text-sm px-4">
                 Nenhum medicamento encontrado para "{searchTerm}"
               </div>
-            ) : (
+            ) : sidebarMode === "ismp" ? (
+              /* ── MODO ISMP: Sublista A/B com classes numéricas ── */
               grouped.map((sublistaGroup) => (
                 <div key={sublistaGroup.sublista}>
-                  {/* Sublista header */}
                   <div className="px-2 py-1.5 mb-1">
                     <span className="text-xs font-bold uppercase tracking-widest text-primary">
                       Sublista {sublistaGroup.sublista}
@@ -184,11 +215,8 @@ export default function Home() {
                         : " — Medicamentos Específicos"}
                     </span>
                   </div>
-
-                  {/* Classes */}
                   {sublistaGroup.classes.map((classGroup) => (
                     <div key={classGroup.classeNome} className="mb-3">
-                      {/* Class name */}
                       <div className="px-2 py-1 mb-0.5">
                         <p className="text-[11px] font-semibold text-muted-foreground leading-tight">
                           {classGroup.classeNumero
@@ -196,8 +224,6 @@ export default function Home() {
                             : classGroup.classeNome}
                         </p>
                       </div>
-
-                      {/* Items */}
                       <div className="space-y-0.5">
                         {classGroup.items.map((item) => (
                           <DrugListItem
@@ -210,6 +236,27 @@ export default function Home() {
                       </div>
                     </div>
                   ))}
+                </div>
+              ))
+            ) : (
+              /* ── MODO FARMACOLÓGICO: grupos por classe terapêutica ── */
+              farmacoGrouped.map((farmacoGroup) => (
+                <div key={farmacoGroup.grupo} className="mb-3">
+                  <div className="px-2 py-1 mb-0.5">
+                    <p className="text-[11px] font-bold text-primary uppercase tracking-wide leading-tight">
+                      {farmacoGroup.grupo}
+                    </p>
+                  </div>
+                  <div className="space-y-0.5">
+                    {farmacoGroup.items.map((item) => (
+                      <DrugListItem
+                        key={item.id}
+                        item={item}
+                        isSelected={selectedItem?.id === item.id}
+                        onClick={handleSelect}
+                      />
+                    ))}
+                  </div>
                 </div>
               ))
             )}
