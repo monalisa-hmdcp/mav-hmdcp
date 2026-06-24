@@ -13,6 +13,21 @@
     <meta name="twitter:title" content="MAVs — Medicamentos de Alta Vigilância — Hospital da Mulher D. Creuza Pires" />
     <meta name="twitter:description" content="Lista de Medicamentos de Alta Vigilância (MAVs) do Hospital da Mulher D. Creuza Pires — HUAC-UFCG/EBSERH." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // SPA redirect: restores path from query string (used with 404.html redirect)
+      (function(l) {
+        if (l.search[1] === '/') {
+          var decoded = l.search.slice(1).split('&').map(function(s) {
+            return s.replace(/~and~/g, '&');
+          });
+          window.history.replaceState(null, null,
+            l.pathname.slice(0, -1) + decoded[0] +
+            (decoded[1] ? '?' + decoded[1] : '') +
+            l.hash
+          );
+        }
+      }(window.location));
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
