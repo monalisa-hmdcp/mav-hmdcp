@@ -2,6 +2,7 @@
 
 # compiled output
 dist
+dist-github
 tmp
 out-tsc
 *.tsbuildinfo
